@@ -48,3 +48,32 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+**/.dev.vars
+
+# Cloudflare
+.wrangler/
+**/.wrangler/
+
+# VS Code
+.vscode/
+
+# Android signing credentials
+android/key.properties
+*.jks
+*.keystore
+
+# Firebase private credentials
+serviceAccount*.json
+*service-account*.json
+firebase-adminsdk-*.json
+
+# Firebase local files
+.firebase/
+firebase-debug.log

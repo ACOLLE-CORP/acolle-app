@@ -1,192 +1,292 @@
 <div align="center">
 
-<!-- LOGO -->
-<img src="./assets/images/mascote.png" alt="Logo Acolle" width="140"/>
+<img src="./assets/images/mascote.png" alt="Mascote do Acolle" width="140"/>
 
-# 💜 Acolle
+# Acolle
 
 ### Segurança digital acessível para pessoas idosas
 
-<br/>
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.12-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-stable-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Firebase](https://img.shields.io/badge/Firebase-Backend-FFCA28?logo=firebase&logoColor=white)](https://firebase.google.com)
-[![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)](#-status-do-projeto)
-[![Licença](https://img.shields.io/badge/licença-MIT-green)](#-licença)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Android%20nativo-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?logo=firebase&logoColor=white)](https://firebase.google.com)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
+[![Plataforma](https://img.shields.io/badge/plataforma-Android-3DDC84?logo=android&logoColor=white)](#limitações-conhecidas)
+[![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)](#status-do-projeto)
 
 </div>
 
 ---
 
-## 📖 Sobre o projeto
+## Sobre o projeto
 
-**Acolle** é um aplicativo mobile desenvolvido em **Flutter**, criado como **Trabalho de Conclusão de Curso (TCC)** do curso Técnico em Desenvolvimento de Sistemas.
+**Acolle** é um aplicativo Android desenvolvido em **Flutter** com módulos nativos em **Kotlin**, criado como **Trabalho de Conclusão de Curso (TCC)** do curso Técnico em Desenvolvimento de Sistemas (Etec de Itaquaquecetuba).
 
-O aplicativo tem como propósito oferecer **auxílio digital para pessoas idosas**, com foco especial na **prevenção de golpes digitais** — um dos problemas que mais crescem no Brasil e no mundo com o avanço da tecnologia e da comunicação por aplicativos de mensagens, ligações e redes sociais.
-
-Todo o desenvolvimento do Acolle segue princípios de **acessibilidade e simplicidade**, priorizando uma experiência de uso confortável para pessoas com pouca familiaridade com tecnologia.
+O objetivo é oferecer **auxílio digital a pessoas idosas**, com foco na **prevenção de golpes** por mensagens, links e ligações, e no apoio à rotina (medicamentos, compromissos e contatos de confiança). Toda a interface segue princípios de **acessibilidade e simplicidade**.
 
 ---
 
-## 🧩 Contextualização do problema
+## Contextualização do problema
 
-Pessoas idosas estão entre as principais vítimas de golpes digitais, seja por ligações telefônicas fraudulentas, mensagens de phishing, links maliciosos ou falsos contatos de familiares e instituições financeiras.
+Pessoas idosas estão entre as principais vítimas de golpes digitais: ligações fraudulentas, phishing, links maliciosos e falsos contatos de familiares ou instituições financeiras. Aplicativos convencionais costumam ser complexos e pouco intuitivos para esse público, o que aumenta a vulnerabilidade e reduz a autonomia.
 
-Grande parte desse público enfrenta dificuldades ao lidar com aplicativos convencionais, que costumam ser complexos, cheios de elementos visuais e pouco intuitivos — fatores que aumentam a vulnerabilidade digital e reduzem a autonomia do usuário idoso.
-
-O Acolle nasce como resposta a esse cenário: um aplicativo pensado **desde o início** para esse público, e não adaptado posteriormente.
+O Acolle foi pensado **desde o início** para esse público, e não adaptado depois.
 
 ---
 
-## 🎯 Objetivo do projeto
+## Objetivo
 
-Tornar o ambiente digital mais seguro e acessível para pessoas idosas, oferecendo uma interface extremamente simples, intuitiva e humanizada, capaz de auxiliar na identificação e prevenção de golpes digitais no dia a dia.
+Tornar o ambiente digital mais seguro e acessível para pessoas idosas, com uma interface simples e humanizada, capaz de ajudar a identificar e prevenir golpes no dia a dia.
 
----
+## Público-alvo
 
-## 👵 Público-alvo
+Pessoas com **70 anos ou mais**, considerando:
 
-O Acolle é desenvolvido especialmente para **pessoas com 70 anos ou mais**, considerando suas particularidades de uso, como:
-
-- Baixa familiaridade com tecnologia;
-- Dificuldade de leitura de textos pequenos;
-- Necessidade de navegação simples e direta;
-- Preferência por linguagem clara e objetiva;
-- Sensibilidade a golpes por ligação, SMS e mensagens de aplicativos.
+- baixa familiaridade com tecnologia;
+- dificuldade de leitura de textos pequenos;
+- necessidade de navegação simples e direta;
+- preferência por linguagem clara e objetiva;
+- exposição a golpes por ligação, SMS e aplicativos de mensagem.
 
 ---
 
-## ✨ Principais funcionalidades
+## Principais funcionalidades
 
-- 🔐 **Cadastro de usuários** — criação de conta simples e guiada;
-- 🔑 **Login** — acesso seguro à conta do usuário;
-- 👤 **Perfil** — visualização e gerenciamento dos dados do usuário;
-- 🏠 **Tela inicial** — painel central de navegação do aplicativo;
-- 💡 **Dicas de prevenção contra golpes** — conteúdo educativo em linguagem acessível;
-- ♿ **Interface acessível** — botões grandes, fontes ampliadas, alto contraste e navegação simplificada.
+**Proteção contra golpes**
+- Análise de mensagens e links (digitados, colados ou falados), com histórico de verificações.
+- Avisos automáticos sobre mensagens suspeitas recebidas por WhatsApp e SMS, com versão pública da notificação na tela bloqueada.
+- Identificação de chamadas e consulta de reputação de números, incluindo aviso falado quando uma chamada de voz ou vídeo do WhatsApp é suspeita.
+- Botão flutuante de proteção rápida e leitura do texto da tela (OCR no aparelho), mediante autorização do usuário.
+- Histórico de chamadas verificadas.
 
-> 🚧 O Acolle está em desenvolvimento contínuo. Novas funcionalidades — como verificação de links suspeitos, análise de mensagens, contatos de emergência e lembretes de medicamentos — estão sendo implementadas e serão documentadas conforme forem concluídas.
+**Rotina e cuidado**
+- Lembretes de medicamentos com alarme local e opção "sob demanda" (sem alarme).
+- Agenda de compromissos (consultas, contas, aniversários e outros), com alarmes e leitura em voz alta.
+- Tela "Pedir ajuda": ligar para um contato de confiança (abre o discador para o usuário confirmar).
+- Contatos de emergência, cadastrados manualmente ou escolhidos da agenda do Android, com chamada pelo discador e mensagem pronta pelo WhatsApp.
 
----
-
-## 🛠️ Tecnologias utilizadas
-
-O projeto foi desenvolvido utilizando:
-
-- **[Flutter](https://flutter.dev)** — framework multiplataforma para desenvolvimento mobile;
-- **[Dart](https://dart.dev)** — linguagem de programação utilizada no desenvolvimento do app;
-- **[Firebase](https://firebase.google.com)** — plataforma de backend, utilizada para autenticação e banco de dados de usuários.
+**Acessibilidade e conta**
+- Tutorial de 15 passos, dicas de segurança, ajuste do tamanho da letra e alto contraste.
+- Cadastro, login, recuperação de senha, edição de perfil e exclusão de conta com confirmação de senha.
 
 ---
 
-## 📁 Estrutura de pastas
+## Arquitetura
+
+```
+┌──────────────────────────── Aparelho Android ────────────────────────────┐
+│  Flutter (Dart)  ── MethodChannel / EventChannel ──  Kotlin nativo        │
+│  telas, serviços                                      CallScreeningService │
+│  alarmes (alarm)                                      NotificationListener │
+│  Firebase SDK                                         Overlay / MediaProj. │
+│                                                       ML Kit (OCR local)  │
+└───────────┬───────────────────────────────────────────────┬───────────────┘
+            │                                               │
+   Firebase Auth + Firestore                    Cloudflare Workers (HTTPS)
+   (usuários, histórico, remédios,              ├─ /analisar  → análise por IA
+    contatos, números suspeitos)                └─ /verificar → reputação de número
+                                                      │
+                                                 OpenSpam (denúncias)
+```
+
+**Decisões de projeto**
+
+- **Sanitização:** antes de enviar texto à IA, o app mascara CPF, cartões, e-mails e códigos.
+- **Resposta rápida a chamadas:** a ligação é liberada de imediato; a verificação do número é informativa e assíncrona.
+- **Workers como intermediários:** mantêm chaves de terceiros fora do aplicativo e oferecem cache (24 h) e limite de requisições.
+
+---
+
+## Estrutura de pastas
 
 ```
 acolle/
-├── android/            # Configurações e código nativo Android
-├── ios/                # Configurações e código nativo iOS
-├── assets/
-│   └── images/         # Imagens e mascote do aplicativo
+├── android/                 # Projeto Android e código nativo (Kotlin)
+│   └── app/src/main/kotlin/com/example/acolle1/
+├── assets/                  # Imagens, fontes (Inter) e som de alarme
+├── cloudflare-worker/       # Worker de consulta de reputação de números
+│   ├── src/index.js
+│   └── test/
+├── docs/                    # Revisão e roteiro de teste dos alertas
 ├── lib/
-│   ├── main.dart        # Ponto de entrada do aplicativo
-│   ├── telas/            # Telas (páginas) do aplicativo
-│   ├── services/          # Serviços de integração
-│   └── shared/             # Componentes e estilos reutilizáveis
-├── test/               # Testes automatizados
-├── pubspec.yaml        # Dependências e configurações do projeto Flutter
-└── README.md           # Este arquivo
+│   ├── main.dart            # Ponto de entrada
+│   ├── services/            # Regras de negócio e integrações
+│   ├── shared/              # Design system e componentes reutilizáveis
+│   └── telas/               # Telas do aplicativo
+├── test/                    # Testes automatizados (Dart)
+├── firestore.rules          # Regras de segurança do Firestore
+├── firestore.indexes.json   # Índices do Firestore
+└── pubspec.yaml
 ```
 
 ---
 
-## ⚙️ Como instalar
+## Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Aplicativo | [Flutter](https://flutter.dev) / [Dart](https://dart.dev) |
+| Recursos nativos | Kotlin, APIs do Android (chamadas, notificações, overlay, MediaProjection) |
+| OCR | Google ML Kit (Text Recognition, processamento no aparelho) |
+| Autenticação e dados | Firebase Auth e Cloud Firestore |
+| Alarmes | Pacote `alarm` |
+| Voz | `speech_to_text` (ditado) e `flutter_tts` (leitura de compromissos); TTS do Android nos avisos de chamada |
+| Backend leve | Cloudflare Workers |
+| Reputação de números | [OpenSpam](https://openspam.es) |
+
+---
+
+## Como instalar
 
 ### Pré-requisitos
 
-Antes de começar, você vai precisar ter instalado em sua máquina:
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- [Dart SDK](https://dart.dev/get-dart) (incluso no Flutter SDK)
-- Um editor de código, como [VS Code](https://code.visualstudio.com/) ou [Android Studio](https://developer.android.com/studio)
-- Um emulador Android/iOS configurado ou um dispositivo físico conectado
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) compatível com o SDK Dart definido no `pubspec.yaml` (`^3.12.1`);
+- Android Studio ou VS Code;
+- Aparelho Android (recomendado) ou emulador. Os recursos de chamadas, notificações e overlay exigem aparelho real.
 
 ### Passo a passo
 
 ```bash
-# 1. Clone este repositório
 git clone https://github.com/ACOLLE-CORP/acolle-app.git
-
-# 2. Acesse a pasta do projeto
-cd acolle
-
-# 3. Instale as dependências
+cd acolle-app
 flutter pub get
 ```
 
-> ℹ️ O projeto utiliza Firebase como backend. Para rodar localmente com suas próprias credenciais, será necessário configurar um projeto no [Firebase Console](https://console.firebase.google.com/) e adicionar os arquivos de configuração correspondentes (`google-services.json` para Android, por exemplo).
+> O projeto usa Firebase. Para rodar com suas próprias credenciais, crie um projeto no [Firebase Console](https://console.firebase.google.com/), registre o app Android e coloque o `google-services.json` em `android/app/`. Atualize também `lib/firebase_options.dart` (FlutterFire CLI).
+
+### Regras do Firestore
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes
+```
+
+### Worker de reputação (opcional)
+
+```bash
+cd cloudflare-worker
+npm install
+npx wrangler secret put OPENSPAM_API_KEY
+npx wrangler deploy
+```
 
 ---
 
-## ▶️ Como executar o projeto
+## Como executar
 
 ```bash
-# Verifique se há dispositivos/emuladores disponíveis
 flutter devices
-
-# Execute o aplicativo
 flutter run
 ```
 
-Para gerar um build de produção:
+**Build de depuração:** `flutter build apk --debug`
+
+**Build de distribuição:** crie `android/key.properties` (não versionar):
+
+```properties
+storeFile=caminho/para/acolle-upload.jks
+storePassword=SENHA_DA_LOJA
+keyAlias=acolle
+keyPassword=SENHA_DA_CHAVE
+```
 
 ```bash
-# Android (APK)
-flutter build apk
-
-# iOS
-flutter build ios
+flutter build appbundle --release
 ```
+
+Sem `key.properties`, a variante release é gerada **sem assinatura**.
+
+**Identificador do aplicativo:** o Firebase atual está registrado como `com.example.acolle1`. Para publicar com outro identificador, registre-o no mesmo projeto Firebase, baixe o novo `google-services.json`, defina `acolleApplicationId` (por exemplo, `ORG_GRADLE_PROJECT_acolleApplicationId`) e atualize `lib/firebase_options.dart` e `firebase.json`.
+
+### Permissões solicitadas
+
+| Permissão / acesso | Finalidade |
+|---|---|
+| Notificações e acesso às notificações | Alertas do Acolle; análise de mensagens do WhatsApp e SMS |
+| Exibir sobre outros apps | Botão flutuante e aviso durante chamadas |
+| Telefone | Identificação de chamadas recebidas |
+| Papel de identificação de chamadas | Permite que o Acolle receba e analise chamadas recebidas (Android 10+) |
+| Contatos | Não alertar sobre números já salvos; escolher contatos de emergência |
+| Microfone | Comandos e ditado por voz |
+| Alarmes exatos | Lembretes de medicamentos e compromissos |
+| Captura de tela (sob demanda) | Ler o texto da tela para análise |
+
+Todas as permissões sensíveis são explicadas ao usuário e concedidas por ele.
 
 ---
 
-## 🤝 Como contribuir
+## Testes
 
-Contribuições são muito bem-vindas! Este projeto está em constante evolução como parte de um TCC, e sugestões são sempre bem-vindas.
+```bash
+flutter analyze
+flutter test
+```
+
+Os testes cobrem serviços de compromissos, notificações, emergência, identificação de chamadas, verificação de links, avisos de mensagens, tutorial e fluxos de primeiro acesso. No Android há testes unitários em Kotlin (`android/app/src/test`) e, no Worker, testes em `cloudflare-worker/test`. O roteiro de teste manual dos alertas está em [`docs/TESTE_ALERTAS_MENSAGENS.md`](docs/TESTE_ALERTAS_MENSAGENS.md).
+
+---
+
+## Privacidade e segurança
+
+- Cada documento do Firestore pertence a um usuário e só é acessível por ele (`firestore.rules`).
+- Textos enviados à IA passam por sanitização (CPF, cartão, e-mail e códigos).
+- O OCR da tela é feito **no aparelho**.
+- A exclusão de conta remove perfil, histórico, lembretes e contatos, após confirmação de senha.
+- Para consultar a reputação, o número de telefone é enviado ao Worker e à base OpenSpam. O histórico de chamadas e verificações é salvo na conta do usuário.
+
+---
+
+## Limitações conhecidas
+
+- **Somente Android.** Identificação de chamadas, leitura de notificações e sobreposição dependem de APIs que o iOS não oferece.
+- **Cobertura de mensagens:** WhatsApp, WhatsApp Business, Mensagens do Google e SMS padrão. Outros aplicativos de SMS ainda não são monitorados.
+- **Análise de probabilidade** O Acolle não consegue garantir que uma mensagem, link ou número seja ou não um golpe: ele apenas avalia a **probabilidade de risco** a partir de sinais comuns de fraude (urgência, pedido de código ou Pix, acesso remoto, reputação do número).
+- **Depende de serviços externos** (IA e OpenSpam) para a análise completa; sem internet, só a triagem local e a lista de números em cache funcionam.
+- Imagens e áudios recebidos não são analisados automaticamente.
+
+---
+
+## Roadmap
+
+- Autenticação nos Workers (Firebase App Check) e regras do Firestore com validação de campos.
+- Renovação de lembretes em segundo plano.
+- Verificação de e-mail no cadastro.
+- Suporte a mais aplicativos de mensagem.
+- Calibração da detecção com conjunto de mensagens rotuladas.
+- Teste de usabilidade com o público-alvo e modo familiar (cuidador).
+
+---
+
+## Como contribuir
 
 1. Faça um **fork** do projeto;
-2. Crie uma branch para sua feature (`git checkout -b feature/minha-feature`);
-3. Faça o commit das suas alterações (`git commit -m 'feat: adiciona minha feature'`);
-4. Faça o push para a branch (`git push origin feature/minha-feature`);
+2. Crie uma branch (`git checkout -b feature/minha-feature`);
+3. Commit (`git commit -m 'feat: adiciona minha feature'`);
+4. Push (`git push origin feature/minha-feature`);
 5. Abra um **Pull Request**.
 
 ---
 
-## 📌 Status do projeto
+## Status do projeto
 
-🚧 **Em desenvolvimento**
-
-O Acolle está sendo construído como parte de um Trabalho de Conclusão de Curso e segue em evolução contínua, com novas funcionalidades e melhorias de acessibilidade sendo adicionadas ao longo do tempo.
+Entregue como TCC.
 
 ---
 
-## 👥 Equipe
+## Equipe
 
 | Nome | GitHub |
 |------|--------|
 | Beatriz Carvalho da Silva | [@Zirtaeb24](https://github.com/Zirtaeb24) |
 | Daniel Lucas Silva Paz | [@Danifff6](https://github.com/Danifff6) |
 | Gabriel Henrique Xavier Oliveira | [@Hznq](https://github.com/Hznq) |
-| Guilherme da Silva Moreira | [@gui231208](https://github.com/gui231208) |
+| Guilherme da Silva Moreira | [@guilhermemoreira23](https://github.com/guilhermemoreira23) |
 | Kevin de Souza Novais | [@Kevin20ds](https://github.com/Kevin20ds) |
 
 ---
 
-## 📄 Licença
+## Licença
 
-Projeto desenvolvido para fins acadêmicos como Trabalho de Conclusão de Curso.
-
-Todos os direitos reservados aos autores.
+Projeto desenvolvido para fins acadêmicos como Trabalho de Conclusão de Curso. Todos os direitos reservados aos autores.
 
 ---
 

@@ -9,33 +9,43 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 
-object CallerAlertOverlay {
+internal enum class CallAlertStatus(val chave: String, val titulo: String, val descricao: String) {
+    CHECKING("verificando", "Verificando número…", "Aguarde enquanto o Acolle consulta a base de denúncias."),
+    SUSPECT("suspeita", "Possível chamada de golpe", "Número denunciado. Não informe senhas ou códigos."),
+    CLEAR("sem_denuncias", "Nenhuma denúncia encontrada", "A ausência de denúncias não garante que a chamada seja segura."),
+    LOCAL_ONLY("sem_registro_local", "Sem registro na lista do Acolle", "A consulta externa está indisponível. Apenas a lista sincronizada do Acolle foi conferida."),
+    INCOMPLETE("numero_incompleto", "Número incompleto", "O telefone recebido não tem dígitos suficientes para uma consulta ou está em formato inválido."),
+    UNAVAILABLE("indisponivel", "Consulta indisponível", "Não foi possível consultar a base de denúncias neste momento.");
+}
+
+internal object CallerAlertOverlay {
     private var currentView: LinearLayout? = null
     private val handler = Handler(Looper.getMainLooper())
 
-    fun show(context: Context, number: String, suspect: Boolean?): Boolean {
+    fun show(context: Context, number: String, status: CallAlertStatus) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-            !Settings.canDrawOverlays(context)) return false
+            !Settings.canDrawOverlays(context)) return
 
         handler.post {
             val manager = context.getSystemService(WindowManager::class.java)
-            currentView?.let { runCatching { manager.removeView(it) } }
+            currentView?.let { hide(it) }
 
             val density = context.resources.displayMetrics.density
             fun dp(value: Int) = (value * density).toInt()
             fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
                 setColor(color)
                 cornerRadius = radius * density
-                setStroke(dp(2), when (suspect) {
-                    true -> 0xFFFF981F.toInt()
-                    false -> 0xFF5A49D6.toInt()
-                    null -> 0xFF1976D2.toInt()
+                setStroke(dp(2), when (status) {
+                    CallAlertStatus.SUSPECT -> 0xFFFF981F.toInt()
+                    CallAlertStatus.CLEAR -> 0xFF5A49D6.toInt()
+                    else -> 0xFF1976D2.toInt()
                 })
             }
 
@@ -51,16 +61,17 @@ object CallerAlertOverlay {
                 gravity = Gravity.CENTER_VERTICAL
             }
             val title = TextView(context).apply {
-                text = when (suspect) {
-                    true -> "⚠ POSSÍVEL GOLPE"
-                    false -> "✓ SEM DENÚNCIAS ENCONTRADAS"
-                    null -> "⌛ VERIFICANDO NÚMERO..."
+                text = when (status) {
+                    CallAlertStatus.SUSPECT -> "⚠ POSSÍVEL GOLPE"
+                    CallAlertStatus.CLEAR -> "✓ SEM DENÚNCIAS ENCONTRADAS"
+                    CallAlertStatus.CHECKING -> "⌛ VERIFICANDO NÚMERO..."
+                    else -> status.titulo
                 }
                 textSize = 20f
-                setTextColor(when (suspect) {
-                    true -> 0xFFD35400.toInt()
-                    false -> 0xFF2E7D32.toInt()
-                    null -> 0xFF1565C0.toInt()
+                setTextColor(when (status) {
+                    CallAlertStatus.SUSPECT -> 0xFFD35400.toInt()
+                    CallAlertStatus.CLEAR -> 0xFF2E7D32.toInt()
+                    else -> 0xFF1565C0.toInt()
                 })
                 setTypeface(typeface, Typeface.BOLD)
             }
@@ -71,7 +82,7 @@ object CallerAlertOverlay {
                 background = rounded(0xFFF1EEFF.toInt(), 24f)
                 setPadding(dp(12), dp(12), dp(12), dp(12))
                 contentDescription = "Fechar alerta"
-                setOnClickListener { hide(context) }
+                setOnClickListener { hide(card) }
             }
             header.addView(close, LinearLayout.LayoutParams(dp(48), dp(48)))
             card.addView(header)
@@ -83,11 +94,7 @@ object CallerAlertOverlay {
                 setTypeface(typeface, Typeface.BOLD)
             })
             card.addView(TextView(context).apply {
-                text = when (suspect) {
-                    true -> "Número denunciado por outros usuários. Não informe senhas ou códigos."
-                    false -> "Nenhuma denúncia encontrada. Isso não garante que a chamada seja segura."
-                    null -> "Aguarde um instante enquanto o Acolle consulta a base de denúncias."
-                }
+                text = status.descricao
                 textSize = 15f
                 setTextColor(0xFF55505F.toInt())
                 setPadding(0, dp(6), 0, 0)
@@ -116,17 +123,17 @@ object CallerAlertOverlay {
             runCatching {
                 manager.addView(card, params)
                 currentView = card
-                handler.postDelayed({ hide(context) }, 30_000)
+                handler.postDelayed({ hide(card) }, 30_000)
+            }.onFailure {
+                Log.w(CALL_ALERT_TAG, "Android bloqueou a sobreposição da chamada", it)
             }
         }
-        return true
     }
 
-    fun hide(context: Context) {
-        handler.post {
-            val manager = context.getSystemService(WindowManager::class.java)
-            currentView?.let { runCatching { manager.removeView(it) } }
-            currentView = null
-        }
+    private fun hide(view: LinearLayout) {
+        if (currentView !== view) return
+        val manager = view.context.getSystemService(WindowManager::class.java)
+        runCatching { manager.removeView(view) }
+        currentView = null
     }
 }

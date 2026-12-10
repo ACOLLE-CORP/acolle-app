@@ -22,6 +22,8 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
 
   TimeOfDay? _horario;
 
+  bool get _sobDemanda => _frequencia == 'Sob demanda';
+
   String _frequencia = 'Diário';
 
   bool _carregando = false;
@@ -66,9 +68,18 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
     final horario = await showTimePicker(
       context: context,
       initialTime: _horario ?? agora,
+      // Só os campos digitais (hora : minuto), sem o relógio analógico.
+      initialEntryMode: TimePickerEntryMode.inputOnly,
       helpText: 'Escolha o horário do remédio',
+      hourLabelText: 'Hora',
+      minuteLabelText: 'Minutos',
+      errorInvalidText: 'Digite um horário válido',
       cancelText: 'Cancelar',
       confirmText: 'Confirmar',
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
     );
 
     if (horario == null) return;
@@ -110,7 +121,7 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
       return;
     }
 
-    if (_horario == null) {
+    if (!_sobDemanda && _horario == null) {
       AcolleDesign.snackbar(
         context,
         'Escolha o horário do remédio.',
@@ -139,18 +150,18 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
       }
 
       final horarioFormatado =
-          _formatarHorario(_horario!);
+          _sobDemanda ? null : _formatarHorario(_horario!);
 
       // ----------------------------------------------------------
       // SALVAR NO FIRESTORE
       // ----------------------------------------------------------
 
-      final doc = await FirebaseFirestore.instance
+      await FirebaseFirestore.instance
           .collection('remedios')
           .add({
         'usuarioId': user.uid,
         'nome': nome,
-        'horario': horarioFormatado,
+        'horario': ?horarioFormatado,
         'frequencia': _frequencia,
         'ativo': true,
         'criadoEm': FieldValue.serverTimestamp(),
@@ -160,12 +171,12 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
       // AGENDAR NOTIFICAÇÃO
       // ----------------------------------------------------------
 
-      await NotificacaoService.agendarLembrete(
-        docId: doc.id,
-        nome: nome,
-        horario: horarioFormatado,
-        frequencia: _frequencia,
-      );
+      var agendado = true;
+      try {
+        await NotificacaoService.sincronizarLembretes(user.uid);
+      } catch (_) {
+        agendado = false;
+      }
 
       if (!mounted) return;
 
@@ -177,8 +188,10 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
 
       AcolleDesign.snackbar(
         context,
-        'Lembrete adicionado!',
-        cor: AcolleDesign.verde,
+        agendado
+            ? (_sobDemanda ? 'Remédio salvo sem alarme.' : 'Lembrete adicionado!')
+            : 'Lembrete salvo. Abra o app novamente para tentar agendar o alarme.',
+        cor: agendado ? AcolleDesign.verde : AcolleDesign.vermelho,
       );
     } catch (e) {
       debugPrint(
@@ -192,11 +205,7 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
         'Erro ao salvar lembrete.',
       );
     } finally {
-      if (!mounted) return;
-
-      setState(() {
-        _carregando = false;
-      });
+      if (mounted) setState(() => _carregando = false);
     }
   }
 
@@ -437,7 +446,9 @@ class _AdicionarLembretePageState extends State<AdicionarLembretePage> {
                 // HORÁRIO
                 // ==================================================
 
-                Semantics(
+                if (_sobDemanda)
+                  const Text('Sob demanda: o remédio fica na lista, sem alarme.')
+                else Semantics(
                   button: true,
 
                   label: _horario == null

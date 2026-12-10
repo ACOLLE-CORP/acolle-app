@@ -3,14 +3,26 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../shared/acolle_design.dart';
+import '../shared/extrair_links.dart';
 import '../services/acolle_api.dart';
 import '../services/acessibilidade_service.dart';
 import '../services/notification_listener_service.dart';
 
 class VerificarLinkPage extends StatefulWidget {
-  const VerificarLinkPage({super.key});
+  /// Quando aberto pelo botão flutuante: pega o link copiado e já verifica.
+  final bool usarAreaDeTransferencia;
+
+  /// Texto lido da tela (OCR) pelo botão flutuante; null = abertura normal.
+  final String? textoDaTela;
+
+  const VerificarLinkPage({
+    super.key,
+    this.usarAreaDeTransferencia = false,
+    this.textoDaTela,
+  });
 
   @override
   State<VerificarLinkPage> createState() => _VerificarLinkPageState();
@@ -21,8 +33,11 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
       TextEditingController();
 
   bool _carregando = false;
+  List<String> _linksDaTela = const [];
   Map<String, dynamic>? _resultado;
   String? _erro;
+  String? _urlAnalisada;
+  int _versao = 0;
 
   bool _permissaoNotificacaoConcedida = false;
 
@@ -41,8 +56,6 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
   bool get _altoContraste =>
       AcolleDesign.altoContraste;
 
-  double get _escalaTexto =>
-      AcolleDesign.escalaTexto;
 
   Color get _texto =>
       AcolleDesign.corTexto(_altoContraste);
@@ -78,6 +91,56 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
     AcessibilidadeService.instance.carregar();
 
     _verificarPermissaoNotificacao();
+
+    if (widget.textoDaTela != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _usarLinksDaTela(widget.textoDaTela!);
+      });
+    } else if (widget.usarAreaDeTransferencia) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _colarLinkCopiado();
+      });
+    }
+  }
+
+  Future<void> _usarLinksDaTela(String texto) async {
+    final links = extrairLinks(texto);
+
+    if (links.isEmpty) {
+      setState(() {
+        _erro = 'Não encontrei nenhum link nesta tela. '
+            'Copie o link, volte aqui e cole no campo abaixo.';
+      });
+      return;
+    }
+
+    setState(() => _linksDaTela = links);
+    _linkController.text = links.first;
+    await _analisarLink();
+  }
+
+  void _escolherLinkDaTela(String link) {
+    _linkController.text = link;
+    _analisarLink();
+  }
+
+  Future<void> _colarLinkCopiado() async {
+    try {
+      final dados = await Clipboard.getData(Clipboard.kTextPlain);
+      final texto = dados?.text?.trim() ?? '';
+      if (texto.isEmpty || !mounted) return;
+
+      final m = RegExp(
+        r'(?:https?:\/\/|www\.)[^\s<>"]+|\b[a-z0-9][a-z0-9\-]*(?:\.[a-z0-9\-]+)*\.[a-z]{2,}(?:\/[^\s<>"]*)?',
+        caseSensitive: false,
+      ).firstMatch(texto);
+      if (m == null) return;
+
+      _linkController.text = m.group(0)!;
+      await _analisarLink();
+    } catch (e) {
+      debugPrint('Erro ao colar link: $e');
+    }
   }
 
   void _onAcessibilidadeChanged() {
@@ -99,7 +162,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
 
   Future<void> _verificarPermissaoNotificacao() async {
     final concedida =
-        await NotificationListenerService.permissaoConcedida();
+        await NotificationListenerService.verificacaoAtiva();
 
     if (!mounted) return;
 
@@ -113,7 +176,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
   }
 
   Future<void> _ativarNotificationListener() async {
-    await NotificationListenerService.abrirConfiguracoes();
+    await NotificationListenerService.configurarVerificacao();
 
     await _verificarPermissaoNotificacao();
   }
@@ -143,65 +206,13 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
           return;
         }
 
-        final link = match.group(0)!;
-
-        final resultado =
-            <String, dynamic>{
-          'classificacao':
-              classificacao,
-          'risco':
-              notificacao['risco'] ?? 0,
-          'recomendacao':
-              notificacao['recomendacao'] ?? '',
-          'motivos':
-              const <String>[],
-        };
-
         if (!mounted) return;
-
-        setState(() {
-          _linkController.text = link;
-          _resultado = resultado;
-          _erro = null;
-        });
-
-        _salvarResultadoDaNotificacao(
-          link,
-          resultado,
-        );
+        _linkController.text = match.group(0)!;
+        // O alerta recebido classifica a mensagem inteira. Verifique a URL
+        // antes de mostrar ou salvar uma classificação específica do link.
+        unawaited(_analisarLink());
       },
     );
-  }
-
-  Future<void> _salvarResultadoDaNotificacao(
-    String link,
-    Map<String, dynamic> resultado,
-  ) async {
-    final user =
-        FirebaseAuth.instance.currentUser;
-
-    if (user == null) return;
-
-    try {
-      await FirebaseFirestore.instance
-          .collection('verificacoes')
-          .add({
-        'usuarioId': user.uid,
-        'tipo': 'link',
-        'conteudo': link,
-        'risco':
-            resultado['classificacao'] ??
-                'desconhecido',
-        'percentual':
-            resultado['risco'] ?? 0,
-        'data':
-            FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      debugPrint(
-        'Erro ao salvar verificação vinda da notificação: $e',
-      );
-    }
   }
 
   // ============================================================
@@ -209,11 +220,22 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
   // ============================================================
 
   Future<void> _analisarLink() async {
-    final link =
+    final versao = ++_versao;
+    var link =
         _linkController.text.trim();
+
+    // Aceita links sem http:// (ex.: bit.ly/abc, www.site.com).
+    if (link.isNotEmpty &&
+        !link.toLowerCase().startsWith('http') &&
+        !link.contains(' ') &&
+        link.contains('.')) {
+      link = 'https://$link';
+      _linkController.text = link;
+    }
 
     if (link.isEmpty) {
       setState(() {
+        _resultado = null;
         _erro =
             'Digite um link para analisar.';
       });
@@ -222,6 +244,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
 
     if (!_isLinkValido(link)) {
       setState(() {
+        _resultado = null;
         _erro =
             'Link inválido. Digite um link que comece com http:// ou https://';
       });
@@ -238,9 +261,10 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
       final resposta =
           await AcolleApi.analisarLink(link);
 
-      if (!mounted) return;
+      if (!mounted || versao != _versao) return;
 
       setState(() {
+        _urlAnalisada = link;
         _resultado = resposta;
       });
 
@@ -264,14 +288,14 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
         });
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || versao != _versao) return;
 
       setState(() {
         _erro =
             'Erro ao analisar o link. Tente novamente.';
       });
     } finally {
-      if (mounted) {
+      if (mounted && versao == _versao) {
         setState(() {
           _carregando = false;
         });
@@ -283,7 +307,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
     try {
       final uri = Uri.parse(link);
 
-      return uri.hasScheme &&
+      return uri.host.isNotEmpty && uri.hasScheme &&
           (uri.scheme == 'http' ||
               uri.scheme == 'https');
     } catch (_) {
@@ -360,14 +384,14 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                 CrossAxisAlignment.stretch,
 
             children: [
-              if (!_permissaoNotificacaoConcedida)
+              if (NotificationListenerService.disponivel && !_permissaoNotificacaoConcedida)
                 _buildCardAtivarAutomatico(),
 
               Text(
                 'Verifique se um link é seguro antes de clicar',
                 style: TextStyle(
                   fontSize:
-                      18 * _escalaTexto,
+                      18,
                   fontWeight:
                       FontWeight.w600,
                   color: _texto,
@@ -377,16 +401,42 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
               const SizedBox(height: 8),
 
               Text(
-                'Cole o link completo para análise.',
+                'Cole o link completo para análise (pode ser sem http://).',
                 style: TextStyle(
                   fontSize:
-                      15 * _escalaTexto,
+                      15,
                   color:
                       _textoSecundario,
                 ),
               ),
 
               const SizedBox(height: 24),
+
+              if (_linksDaTela.length > 1) ...[
+                Text(
+                  'Links encontrados na tela (toque para verificar):',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: _textoSecundario,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final l in _linksDaTela)
+                      ActionChip(
+                        label: Text(
+                          l.replaceFirst(RegExp(r'^https?://'), ''),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onPressed: () => _escolherLinkDaTela(l),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
 
               _buildCampoLink(),
 
@@ -417,10 +467,19 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
   Widget _buildCampoLink() {
     return TextField(
       controller: _linkController,
+      onChanged: (_) {
+        setState(() {
+          _versao++;
+          _carregando = false;
+          _resultado = null;
+          _urlAnalisada = null;
+          _erro = null;
+        });
+      },
 
       style: TextStyle(
         fontSize:
-            18 * _escalaTexto,
+            18,
         color: _texto,
       ),
 
@@ -504,7 +563,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                     fontWeight:
                         FontWeight.bold,
                     fontSize:
-                        18 * _escalaTexto,
+                        18,
                     color: _texto,
                   ),
                 ),
@@ -518,10 +577,10 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
             'Ative para o Acolle analisar sozinho os links que chegam no WhatsApp e SMS, mesmo com o app fechado.',
             style: TextStyle(
               fontSize:
-                  16 * _escalaTexto,
+                  16,
               color:
                   _textoSecundario,
-              height: 1.4,
+              height: 1.5,
             ),
           ),
 
@@ -555,7 +614,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                     TextAlign.center,
                 style: TextStyle(
                   fontSize:
-                      16 * _escalaTexto,
+                      16,
                   fontWeight:
                       FontWeight.bold,
                 ),
@@ -609,7 +668,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
               _erro!,
               style: TextStyle(
                 fontSize:
-                    16 * _escalaTexto,
+                    16,
                 color: Colors.red,
                 fontWeight:
                     FontWeight.w600,
@@ -699,7 +758,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
 
                 style: TextStyle(
                   fontSize:
-                      24 * _escalaTexto,
+                      24,
                   fontWeight:
                       FontWeight.bold,
                   color: cor,
@@ -712,7 +771,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                 'Confirme a origem antes de abrir o link.',
                 style: TextStyle(
                   fontSize:
-                      17 * _escalaTexto,
+                      17,
                   fontWeight:
                       FontWeight.w600,
                   color: cor,
@@ -754,7 +813,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                 'URL analisada:',
                 style: TextStyle(
                   fontSize:
-                      16 * _escalaTexto,
+                      16,
                   fontWeight:
                       FontWeight.bold,
                   color: _texto,
@@ -764,11 +823,11 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
               const SizedBox(height: 8),
 
               SelectableText(
-                _linkController.text.trim(),
+                _urlAnalisada ?? '',
 
                 style: TextStyle(
                   fontSize:
-                      15 * _escalaTexto,
+                      15,
                   color:
                       _textoSecundario,
                   wordSpacing: 1,
@@ -822,7 +881,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                         'Motivos identificados:',
                         style: TextStyle(
                           fontSize:
-                              16 * _escalaTexto,
+                              16,
                           fontWeight:
                               FontWeight.bold,
                           color: _texto,
@@ -845,7 +904,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
                       '• $m',
                       style: TextStyle(
                         fontSize:
-                            16 * _escalaTexto,
+                            16,
                         height: 1.5,
                         color:
                             _textoSecundario,
@@ -906,7 +965,7 @@ class _VerificarLinkPageState extends State<VerificarLinkPage> with WidgetsBindi
 
                     style: TextStyle(
                       fontSize:
-                          16 * _escalaTexto,
+                          16,
                       height: 1.5,
 
                       color: _altoContraste
